@@ -1,0 +1,12 @@
+{
+  "name": "mte-ide",
+  "version": "1.0.0",
+  "description": "MTE IDE - Mobile Code Editor & Compiler",
+  "main": "www/index.html",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

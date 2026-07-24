@@ -1,0 +1,6 @@
+{
+  "appId": "com.mte.ide",
+  "appName": "MTE IDE",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

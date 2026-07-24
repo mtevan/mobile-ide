@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MTE IDE</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23121214'/><path d='M25 65 L45 35 L55 35 L75 65 L63 65 L50 44 L37 65 Z' fill='%2300e676'/><circle cx='80' cy='30' r='5' fill='%2338bdf8'/></svg>">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- xterm.js Styles and Library for Interactive Real-Time Terminal -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css" />
+    <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Identity Services Library -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Top Navigation Header -->
+        <header>
+            <div class="header-left">
+                <button class="menu-btn" id="menuBtn" aria-label="Toggle Navigation">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="app-title">MTE <span>IDE</span></div>
+            </div>
+            <div class="header-right">
+                <button class="action-btn" id="openNewTabBtn" title="Open Web Preview in New Window">
+                    <i class="fa-solid fa-up-right-from-square"></i>
+                </button>
+                <button class="action-btn" id="downloadBtn" title="Download Code">
+                    <i class="fa-solid fa-download"></i>
+                </button>
+                <button class="action-btn" id="loginBtn" title="Account">
+                    <i class="fa-solid fa-user-lock"></i>
+                </button>
+                <button class="action-btn" id="settingsHeaderBtn" title="Settings">
+                    <i class="fa-solid fa-gear"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dynamic Language Selector Bar with Separated Groups -->
+        <div class="tab-bar" id="tabBar">
+            <!-- Group 1: General Programming / Languages -->
+            <div class="tab-group">
+                <span class="group-label"><i class="fa-solid fa-code"></i> Languages</span>
+                <button class="tab active" data-lang="python"><i class="fa-brands fa-python" style="color: #3776ab;"></i> main.py</button>
+                <button class="tab" data-lang="c"><i class="fa-solid fa-c" style="color: #a8b9cc;"></i> main.c</button>
+                <button class="tab" data-lang="cpp"><i class="fa-solid fa-code" style="color: #00599c;"></i> main.cpp</button>
+                <button class="tab" data-lang="csharp"><i class="fa-solid fa-hashtag" style="color: #178600;"></i> Program.cs</button>
+                <button class="tab" data-lang="java"><i class="fa-brands fa-java" style="color: #ea2d2e;"></i> Main.java</button>
+            </div>
+
+            <!-- Visual Divider -->
+            <div class="tab-divider"></div>
+
+            <!-- Group 2: Web Development -->
+            <div class="tab-group">
+                <span class="group-label"><i class="fa-solid fa-globe"></i> Web Dev</span>
+                <button class="tab" data-lang="html"><i class="fa-brands fa-html5" style="color: #e34f26;"></i> index.html</button>
+                <button class="tab" data-lang="css"><i class="fa-brands fa-css3-alt" style="color: #1572b6;"></i> style.css</button>
+                <button class="tab" data-lang="javascript"><i class="fa-brands fa-js" style="color: #f7df1e;"></i> script.js</button>
+            </div>
+        </div>
+
+        <!-- Working Workspace -->
+        <div class="workspace">
+            <div class="editor-container">
+                <div class="line-numbers" id="lineNumbers">1</div>
+                <textarea class="code-input" id="codeInput" spellcheck="false"></textarea>
+            </div>
+
+            <!-- Run Button -->
+            <button class="fab-run" id="runBtn" aria-label="Run Code">
+                <i class="fa-solid fa-play"></i>
+            </button>
+
+            <!-- Real-Time Interactive Terminal Panel -->
+            <div class="terminal-panel collapsed" id="terminal">
+                <div class="terminal-header">
+                    <span id="terminalTitle"><i class="fa-solid fa-terminal"></i> REAL-TIME INTERACTIVE TERMINAL</span>
+                    <button class="action-btn" id="closeTerminalBtn" style="font-size: 14px; width: 24px; height: 24px;">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <!-- xterm.js Shell Mount Area -->
+                <div id="xtermTerminal" class="xterm-container"></div>
+                <iframe id="webPreview" class="web-preview-frame" style="display: none;"></iframe>
+            </div>
+        </div>
+
+        <!-- Sliding Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="user-avatar" id="avatarContainer">
+                    <i class="fa-solid fa-user-astronaut" id="defaultAvatar"></i>
+                    <img id="userAvatarImg" src="" alt="Avatar" style="display: none;">
+                </div>
+                <div class="user-info">
+                    <h4 id="profileName">Guest Developer</h4>
+                    <p id="profileStatus">Online Compiler Ready</p>
+                </div>
+            </div>
+            <div class="sidebar-menu">
+                <button class="menu-item" id="sidebarProfileBtn">
+                    <i class="fa-solid fa-id-card"></i> Edit Profile
+                </button>
+                <button class="menu-item" id="sidebarLoginBtn">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In / Register
+                </button>
+                <button class="menu-item" id="sidebarLogoutBtn" style="display: none; color: #ff5252;">
+                    <i class="fa-solid fa-right-from-bracket" style="color: #ff5252;"></i> Logout
+                </button>
+                <button class="menu-item" id="sidebarThemeBtn">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Theme Settings
+                </button>
+                <button class="menu-item" id="sidebarSettingsBtn">
+                    <i class="fa-solid fa-sliders"></i> IDE Configuration
+                </button>
+            </div>
+        </div>
+
+        <!-- Backdrop Overlay -->
+        <div class="overlay" id="overlay"></div>
+
+        <!-- AUTH MODAL -->
+        <div class="modal" id="authModal">
+            <div class="modal-header">
+                <div class="modal-title" id="authTitle">Sign In</div>
+                <button class="close-modal" data-close="authModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Google Sign-In Container -->
+            <div class="google-auth-container">
+                <div id="g_id_onload"
+                     data-client_id="YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
+                     data-callback="handleGoogleSignIn"
+                     data-auto_select="false">
+                </div>
+                <div class="g_id_signin" 
+                     data-type="standard" 
+                     data-size="large" 
+                     data-theme="outline" 
+                     data-text="sign_in_with" 
+                     data-shape="rectangular" 
+                     data-logo_alignment="left"
+                     data-width="100%">
+                </div>
+            </div>
+
+            <div class="auth-divider">
+                <span>OR</span>
+            </div>
+
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="tabLogin">Login</button>
+                <button class="auth-tab" id="tabRegister">Register</button>
+            </div>
+            <form id="authForm">
+                <div class="form-group">
+                    <label class="form-label" for="authUsername">Username</label>
+                    <input type="text" class="form-control" id="authUsername" placeholder="Enter username" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="authPassword">Password</label>
+                    <input type="password" class="form-control" id="authPassword" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="submit-btn" id="authSubmitBtn">Sign In</button>
+            </form>
+        </div>
+
+        <!-- EDIT PROFILE MODAL -->
+        <div class="modal" id="profileModal">
+            <div class="modal-header">
+                <div class="modal-title">Edit Profile</div>
+                <button class="close-modal" data-close="profileModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="profileForm">
+                <div class="form-group">
+                    <label class="form-label" for="editUsername">Display Name</label>
+                    <input type="text" class="form-control" id="editUsername" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="editStatus">Status Message</label>
+                    <input type="text" class="form-control" id="editStatus" placeholder="e.g. Building Python apps...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="editAvatar">Avatar Image URL</label>
+                    <input type="url" class="form-control" id="editAvatar" placeholder="https://example.com/photo.jpg">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="editBio">Bio</label>
+                    <textarea class="form-control" id="editBio" rows="2" placeholder="Tell us about yourself..."></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Save Profile</button>
+            </form>
+        </div>
+
+        <!-- THEME SELECTION MODAL -->
+        <div class="modal" id="customizationModal">
+            <div class="modal-header">
+                <div class="modal-title">Select Theme</div>
+                <button class="close-modal" data-close="customizationModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="theme-grid">
+                <div class="theme-option active" data-theme="amoled">
+                    <div class="theme-preview" style="background: #121214; border: 2px solid #00e676;"></div>
+                    Obsidian
+                </div>
+                <div class="theme-option" data-theme="midnight">
+                    <div class="theme-preview" style="background: #0a0e17; border: 2px solid #38bdf8;"></div>
+                    Midnight
+                </div>
+                <div class="theme-option" data-theme="dracula">
+                    <div class="theme-preview" style="background: #282a36; border: 2px solid #ff79c6;"></div>
+                    Dracula
+                </div>
+                <div class="theme-option" data-theme="cyberpunk">
+                    <div class="theme-preview" style="background: #0f051d; border: 2px solid #ff007f;"></div>
+                    Cyberpunk
+                </div>
+                <div class="theme-option" data-theme="monokai">
+                    <div class="theme-preview" style="background: #272822; border: 2px solid #a6e22e;"></div>
+                    Monokai
+                </div>
+                <div class="theme-option" data-theme="light">
+                    <div class="theme-preview" style="background: #f8fafc; border: 2px solid #6366f1;"></div>
+                    Light
+                </div>
+            </div>
+        </div>
+
+        <!-- SETTINGS MODAL -->
+        <div class="modal" id="settingsModal">
+            <div class="modal-header">
+                <div class="modal-title">Settings</div>
+                <button class="close-modal" data-close="settingsModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="tabSetting">Tab Indentation</label>
+                <select class="form-control" id="tabSetting">
+                    <option value="2">2 Spaces</option>
+                    <option value="4" selected>4 Spaces</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">WebSocket Execution Server</label>
+                <input type="text" class="form-control" id="wsServerInput" value="wss://mte-terminal-server.onrender.com" placeholder="wss://your-ws-server.com">
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
