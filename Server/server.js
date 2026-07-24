@@ -23,9 +23,12 @@ wss.on('connection', (ws) => {
             if (parsed.type === 'run') {
                 const { language, code } = parsed;
 
+                // Ensure previous process clean-up before spawning a new one
+                cleanup();
+
                 // Support Python execution
                 if (language === 'python') {
-                    tempFilePath = path.join(__dirname, `temp_${Date.now()}.py`);
+                    tempFilePath = path.join(__dirname, `temp_${Date.now()}_${Math.random().toString(36).substring(7)}.py`);
                     fs.writeFileSync(tempFilePath, code);
 
                     // Spawn Python in unbuffered mode (-u) for real-time streaming
@@ -47,32 +50,29 @@ wss.on('connection', (ws) => {
 
                     // Cleanup when execution completes
                     processInstance.on('close', (exitCode) => {
-                        cleanup();
                         if (ws.readyState === ws.OPEN) {
                             ws.send(JSON.stringify({ 
                                 type: 'output', 
                                 data: `\r\n\x1b[32m[Process completed with code ${exitCode}]\x1b[0m\r\n` 
                             }));
-                            ws.close();
                         }
+                        cleanup();
                     });
 
                     processInstance.on('error', (err) => {
-                        cleanup();
                         if (ws.readyState === ws.OPEN) {
                             ws.send(JSON.stringify({ 
                                 type: 'output', 
                                 data: `\r\n\x1b[31m[Execution Error: ${err.message}]\x1b[0m\r\n` 
                             }));
-                            ws.close();
                         }
+                        cleanup();
                     });
                 } else {
                     ws.send(JSON.stringify({ 
                         type: 'output', 
                         data: `\r\n\x1b[31m[Error] Language '${language}' is not supported yet on this backend.\x1b[0m\r\n` 
                     }));
-                    ws.close();
                 }
             } 
             // Handle stdin/keyboard input sent from xterm.js
@@ -80,7 +80,7 @@ wss.on('connection', (ws) => {
                 processInstance.stdin.write(parsed.data);
             }
         } catch (err) {
-            console.error('Error handling message:', err);
+            console.error('Error handling WebSocket message:', err);
         }
     });
 

@@ -1,6 +1,8 @@
 {
-  "appId": "com.mte.ide",
+  "appId": "com.mte.mobileide",
   "appName": "MTE IDE",
   "webDir": "www",
-  "bundledWebRuntime": false
+  "server": {
+    "androidScheme": "https"
+  }
 }
